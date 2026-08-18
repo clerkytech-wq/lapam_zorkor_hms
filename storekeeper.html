@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Storekeeper Console - Lapam Zorkor HMS</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="dashboard.css?v=3">
+</head>
+<body>
+
+    <div class="app-layout">
+        
+        <!-- Sidebar Navigation (Storekeeper Scoped) -->
+        <aside class="sidebar">
+            <nav class="sidebar-menu">
+                <a href="index.html" class="nav-item back-to-login-tab" title="Return to Login Page">
+                    <i data-lucide="arrow-left"></i>
+                    <span>Back to Login</span>
+                </a>
+                <button class="nav-item active" data-view="inventory">
+                    <i data-lucide="boxes"></i>
+                    <span>Inventory</span>
+                </button>
+                <button class="nav-item" data-view="stock-in">
+                    <i data-lucide="arrow-down-left"></i>
+                    <span>Stock In</span>
+                </button>
+                <button class="nav-item" data-view="stock-out">
+                    <i data-lucide="arrow-up-right"></i>
+                    <span>Stock Out</span>
+                </button>
+                <button class="nav-item" data-view="categories">
+                    <i data-lucide="tags"></i>
+                    <span>Categories</span>
+                </button>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <a href="index.html" class="nav-item logout-btn">
+                    <i data-lucide="log-out"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Area -->
+        <div class="main-wrapper">
+            
+            <!-- Top Navbar -->
+            <header class="top-navbar">
+                <div class="navbar-left">
+                    <span class="hotel-title">Lapam Zorkor Hotel &bull; <small style="font-family:'Outfit';font-weight:600;color:var(--color-primary);">Storekeeper Console</small></span>
+                </div>
+                
+                <div class="navbar-center">
+                    <div class="search-box">
+                        <i data-lucide="search" class="search-icon"></i>
+                        <input type="text" placeholder="Search inventory items, codes, categories..." id="sk-global-search">
+                    </div>
+                </div>
+                
+                <div class="navbar-right">
+                    <button class="icon-btn" title="Notifications"><i data-lucide="bell"></i><span class="notification-badge">2</span></button>
+                    
+                    <button class="btn-create-reservation" id="sk-btn-top-stock-in">
+                        <i data-lucide="plus"></i>
+                        <span>Record Stock In</span>
+                    </button>
+                    
+                    <div class="user-profile" title="Storekeeper Staff">
+                        <div class="avatar" style="background-color: var(--color-dark);">SK</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dynamic Content Body -->
+            <main class="main-content">
+                
+                <!-- VIEW 1: INVENTORY (MAIN PAGE) -->
+                <section id="view-inventory" class="content-view active">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Store Inventory</h1>
+                            <div class="breadcrumb">Storekeeper &bull; Main Inventory</div>
+                        </div>
+                        <div class="header-actions">
+                            <button class="btn-secondary" id="sk-btn-issue-stock-out"><i data-lucide="arrow-up-right"></i> Issue Stock Out</button>
+                            <button class="btn-primary" id="sk-btn-add-item-modal"><i data-lucide="plus"></i> Add New Item</button>
+                        </div>
+                    </div>
+
+                    <!-- Summary Stats Grid -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon bg-blue"><i data-lucide="boxes"></i></div>
+                            <div class="stat-details">
+                                <span class="stat-label">Total Inventory Items</span>
+                                <h3 class="stat-value" id="sk-cnt-total-items">48</h3>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon bg-green"><i data-lucide="check-circle-2"></i></div>
+                            <div class="stat-details">
+                                <span class="stat-label">In Stock</span>
+                                <h3 class="stat-value" id="sk-cnt-in-stock">42</h3>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon bg-amber"><i data-lucide="alert-triangle"></i></div>
+                            <div class="stat-details">
+                                <span class="stat-label">Low Stock Alerts</span>
+                                <h3 class="stat-value" id="sk-cnt-low-stock">4</h3>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon bg-red"><i data-lucide="x-circle"></i></div>
+                            <div class="stat-details">
+                                <span class="stat-label">Out of Stock</span>
+                                <h3 class="stat-value" id="sk-cnt-out-of-stock">2</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Inventory Data Table -->
+                    <div class="card-panel">
+                        <div class="filter-bar">
+                            <div class="search-input-wrapper">
+                                <i data-lucide="search"></i>
+                                <input type="text" id="sk-inventory-search" placeholder="Search item code, name, category...">
+                            </div>
+                            <div class="filter-group">
+                                <select id="sk-inventory-category-filter" class="form-select">
+                                    <option value="ALL">All Categories</option>
+                                    <option value="Housekeeping Supplies">Housekeeping Supplies</option>
+                                    <option value="Kitchen Supplies">Kitchen Supplies</option>
+                                    <option value="Restaurant & Bar">Restaurant & Bar</option>
+                                    <option value="Office Supplies">Office Supplies</option>
+                                    <option value="Cleaning Chemicals">Cleaning Chemicals</option>
+                                    <option value="Electrical Items">Electrical Items</option>
+                                    <option value="Furniture">Furniture</option>
+                                    <option value="Toiletries">Toiletries</option>
+                                    <option value="Laundry Supplies">Laundry Supplies</option>
+                                    <option value="Maintenance Materials">Maintenance Materials</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Item Code</th>
+                                        <th>Item Name</th>
+                                        <th>Category</th>
+                                        <th>Quantity Available</th>
+                                        <th>Unit</th>
+                                        <th>Min. Stock</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sk-inventory-table-body">
+                                    <!-- Loaded via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 2: STOCK IN -->
+                <section id="view-stock-in" class="content-view">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Stock In Log</h1>
+                            <div class="breadcrumb">Storekeeper &bull; Supplies Received</div>
+                        </div>
+                        <button class="btn-primary" id="sk-btn-add-stock-in-modal"><i data-lucide="plus"></i> Record Stock In</button>
+                    </div>
+
+                    <div class="card-panel">
+                        <div class="filter-bar">
+                            <div class="search-input-wrapper">
+                                <i data-lucide="search"></i>
+                                <input type="text" id="sk-stock-in-search" placeholder="Search supplier, item, invoice number...">
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Item Name</th>
+                                        <th>Qty Received</th>
+                                        <th>Unit</th>
+                                        <th>Supplier</th>
+                                        <th>Received By</th>
+                                        <th>Cost</th>
+                                        <th>Invoice #</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sk-stock-in-table-body">
+                                    <!-- Loaded via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 3: STOCK OUT -->
+                <section id="view-stock-out" class="content-view">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Stock Out Log</h1>
+                            <div class="breadcrumb">Storekeeper &bull; Items Issued to Departments</div>
+                        </div>
+                        <button class="btn-primary" id="sk-btn-add-stock-out-modal"><i data-lucide="arrow-up-right"></i> Issue Stock Out</button>
+                    </div>
+
+                    <div class="card-panel">
+                        <div class="filter-bar">
+                            <div class="search-input-wrapper">
+                                <i data-lucide="search"></i>
+                                <input type="text" id="sk-stock-out-search" placeholder="Search item, department, requested by...">
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Item</th>
+                                        <th>Qty Issued</th>
+                                        <th>Department</th>
+                                        <th>Requested By</th>
+                                        <th>Approved By</th>
+                                        <th>Notes</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sk-stock-out-table-body">
+                                    <!-- Loaded via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 4: CATEGORIES -->
+                <section id="view-categories" class="content-view">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Inventory Categories</h1>
+                            <div class="breadcrumb">Storekeeper &bull; Categories</div>
+                        </div>
+                    </div>
+
+                    <div class="card-panel">
+                        <div class="categories-grid" id="sk-categories-grid">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD INVENTORY ITEM -->
+    <div class="modal-overlay" id="sk-modal-item">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="sk-modal-item-title">Add New Inventory Item</h3>
+                <button class="modal-close" id="sk-close-item-modal">&times;</button>
+            </div>
+            <form id="sk-form-item" class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Item Code</label>
+                        <input type="text" id="sk-i-code" required placeholder="e.g. ITM004" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Item Name</label>
+                        <input type="text" id="sk-i-name" required placeholder="e.g. Pillow Cases" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="sk-i-category" required class="form-select">
+                            <option value="Housekeeping Supplies">Housekeeping Supplies</option>
+                            <option value="Kitchen Supplies">Kitchen Supplies</option>
+                            <option value="Restaurant & Bar">Restaurant & Bar</option>
+                            <option value="Office Supplies">Office Supplies</option>
+                            <option value="Cleaning Chemicals">Cleaning Chemicals</option>
+                            <option value="Electrical Items">Electrical Items</option>
+                            <option value="Furniture">Furniture</option>
+                            <option value="Toiletries">Toiletries</option>
+                            <option value="Laundry Supplies">Laundry Supplies</option>
+                            <option value="Maintenance Materials">Maintenance Materials</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Initial Quantity</label>
+                        <input type="number" id="sk-i-qty" value="10" min="0" required class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Unit</label>
+                        <select id="sk-i-unit" required class="form-select">
+                            <option value="pcs">pcs (pieces)</option>
+                            <option value="kg">kg (kilograms)</option>
+                            <option value="litres">litres</option>
+                            <option value="bottles">bottles</option>
+                            <option value="cartons">cartons</option>
+                            <option value="packs">packs</option>
+                            <option value="boxes">boxes</option>
+                            <option value="rolls">rolls</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Minimum Stock Level</label>
+                        <input type="number" id="sk-i-min" value="15" min="1" required class="form-input">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" id="sk-cancel-item-modal">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: RECORD STOCK IN -->
+    <div class="modal-overlay" id="sk-modal-stock-in">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Record Stock In (New Supply)</h3>
+                <button class="modal-close" id="sk-close-stock-in-modal">&times;</button>
+            </div>
+            <form id="sk-form-stock-in" class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Select Item</label>
+                        <select id="sk-in-item-select" required class="form-select">
+                            <!-- Populated via JS -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity Received</label>
+                        <input type="number" id="sk-in-qty" required min="1" placeholder="e.g. 50" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Supplier Name</label>
+                        <input type="text" id="sk-in-supplier" required placeholder="e.g. AquaPure Ltd" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Received By</label>
+                        <input type="text" id="sk-in-received-by" value="Storekeeper Manager" required class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Purchase Cost (GHS)</label>
+                        <input type="number" id="sk-in-cost" required placeholder="e.g. 1200" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Invoice Number (Optional)</label>
+                        <input type="text" id="sk-in-invoice" placeholder="e.g. INV-2026-88" class="form-input">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" id="sk-cancel-stock-in-modal">Cancel</button>
+                    <button type="submit" class="btn-primary">Record Supply</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: ISSUE STOCK OUT -->
+    <div class="modal-overlay" id="sk-modal-stock-out">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Issue Stock Out to Department</h3>
+                <button class="modal-close" id="sk-close-stock-out-modal">&times;</button>
+            </div>
+            <form id="sk-form-stock-out" class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Select Item</label>
+                        <select id="sk-out-item-select" required class="form-select">
+                            <!-- Populated via JS -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity Issued</label>
+                        <input type="number" id="sk-out-qty" required min="1" placeholder="e.g. 10" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Target Department</label>
+                        <select id="sk-out-department" required class="form-select">
+                            <option value="Housekeeping">Housekeeping</option>
+                            <option value="Kitchen">Kitchen</option>
+                            <option value="Restaurant & Bar">Restaurant & Bar</option>
+                            <option value="Front Desk">Front Desk</option>
+                            <option value="Maintenance">Maintenance</option>
+                            <option value="Administration">Administration</option>
+                            <option value="Laundry">Laundry</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Requested By</label>
+                        <input type="text" id="sk-out-requested-by" required placeholder="e.g. Grace Addo" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Approved By</label>
+                        <input type="text" id="sk-out-approved-by" value="Kofi Owusu" required class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Notes / Reason</label>
+                        <input type="text" id="sk-out-notes" placeholder="e.g. Daily restocking" class="form-input">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" id="sk-cancel-stock-out-modal">Cancel</button>
+                    <button type="submit" class="btn-primary">Issue Items</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: ITEM DETAILS -->
+    <div class="modal-overlay" id="sk-modal-item-details">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="sk-details-title">Item Details</h3>
+                <button class="modal-close" id="sk-close-details-modal">&times;</button>
+            </div>
+            <div class="modal-body" id="sk-details-content">
+                <!-- Populated dynamically via JS -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="sk-close-details-btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="storekeeper.js?v=1786145436336"></script>
+</body>
+</html>

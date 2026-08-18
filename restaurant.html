@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant & Bar - Lapam Zorkor HMS</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="dashboard.css?v=4">
+</head>
+<body>
+
+    <div class="app-layout">
+        
+        <!-- Sidebar Navigation (Restaurant & Bar Scoped) -->
+        <aside class="sidebar">
+            <nav class="sidebar-menu">
+                <a href="index.html" class="nav-item back-to-login-tab" title="Return to Login Page">
+                    <i data-lucide="arrow-left"></i>
+                    <span>Back to Login</span>
+                </a>
+                <button class="nav-item active" data-view="dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-item" data-view="orders">
+                    <i data-lucide="utensils-crossed"></i>
+                    <span>Orders</span>
+                </button>
+                <button class="nav-item" data-view="menu">
+                    <i data-lucide="book-open"></i>
+                    <span>Menu</span>
+                </button>
+                <button class="nav-item" data-view="tables">
+                    <i data-lucide="armchair"></i>
+                    <span>Tables</span>
+                </button>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <a href="index.html" class="nav-item logout-btn">
+                    <i data-lucide="log-out"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Area -->
+        <div class="main-wrapper">
+            
+            <!-- Top Navbar -->
+            <header class="top-navbar">
+                <div class="navbar-left">
+                    <span class="hotel-title">Lapam Zorkor Hotel &bull; <small style="font-family:'Outfit';font-weight:600;color:var(--color-primary);">Restaurant & Bar Console</small></span>
+                </div>
+                
+                <div class="navbar-center">
+                    <div class="search-box">
+                        <i data-lucide="search" class="search-icon"></i>
+                        <input type="text" placeholder="Search orders, menu items, room numbers..." id="rb-global-search">
+                    </div>
+                </div>
+                
+                <div class="navbar-right">
+                    <button class="icon-btn" title="Notifications"><i data-lucide="bell"></i><span class="notification-badge">3</span></button>
+                    
+                    <button class="btn-create-reservation" id="rb-btn-top-new-order">
+                        <i data-lucide="plus"></i>
+                        <span>New Order</span>
+                    </button>
+                    
+                    <div class="user-profile" title="Restaurant & Bar Manager">
+                        <div class="avatar" style="background-color: #d97706;">RB</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dynamic Content Body -->
+            <main class="main-content">
+                
+                <!-- VIEW 1: RESTAURANT DASHBOARD (MAIN OVERVIEW) -->
+                <section id="view-dashboard" class="content-view active">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Restaurant Dashboard</h1>
+                            <div class="breadcrumb">Restaurant & Bar &bull; Today's Summary</div>
+                        </div>
+                        <div class="header-actions">
+                            <button class="btn-primary" id="rb-btn-create-order-modal"><i data-lucide="plus"></i> New Order</button>
+                        </div>
+                    </div>
+
+                    <!-- Quick Navigation Buttons Bar -->
+                    <div class="quick-actions-card">
+                        <h3 class="section-title">Quick Navigation</h3>
+                        <div class="quick-actions-buttons">
+                            <button class="btn-action" id="rb-nav-new-order"><i data-lucide="plus-circle"></i> New Order</button>
+                            <button class="btn-action" id="rb-nav-orders"><i data-lucide="utensils-crossed"></i> Orders</button>
+                            <button class="btn-action" id="rb-nav-menu"><i data-lucide="book-open"></i> Menu</button>
+                            <button class="btn-action" id="rb-nav-tables"><i data-lucide="armchair"></i> Tables</button>
+                        </div>
+                    </div>
+
+                    <!-- Today's Summary Cards Grid -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon bg-blue"><i data-lucide="shopping-bag"></i></div>
+                            <div class="stat-details">
+                                <span class="stat-label">Total Orders</span>
+                                <h3 class="stat-value" id="rb-cnt-total-orders">15</h3>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon bg-green"><i data-lucide="check-circle-2"></i></div>
+                            <div class="stat-details">
+                                <span class="stat-label">Completed Orders</span>
+                                <h3 class="stat-value" id="rb-cnt-completed-orders">10</h3>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon bg-amber"><i data-lucide="clock"></i></div>
+                            <div class="stat-details">
+                                <span class="stat-label">Pending Orders</span>
+                                <h3 class="stat-value" id="rb-cnt-pending-orders">3</h3>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon bg-emerald"><i data-lucide="armchair"></i></div>
+                            <div class="stat-details">
+                                <span class="stat-label">Available Tables</span>
+                                <h3 class="stat-value" id="rb-cnt-avail-tables">8</h3>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon bg-red"><i data-lucide="users"></i></div>
+                            <div class="stat-details">
+                                <span class="stat-label">Occupied Tables</span>
+                                <h3 class="stat-value" id="rb-cnt-occ-tables">4</h3>
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon bg-purple"><i data-lucide="banknote"></i></div>
+                            <div class="stat-details">
+                                <span class="stat-label">Today's Sales</span>
+                                <h3 class="stat-value" id="rb-cnt-sales">GHS 2,450</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Current Orders Section -->
+                    <div class="card-panel">
+                        <div class="panel-header">
+                            <h3>Current Orders</h3>
+                            <button class="btn-text" id="rb-link-all-orders">View All Orders &rarr;</button>
+                        </div>
+                        
+                        <div class="current-orders-grid" id="rb-current-orders-grid">
+                            <!-- Loaded via JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 2: ORDERS -->
+                <section id="view-orders" class="content-view">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Orders Management</h1>
+                            <div class="breadcrumb">Restaurant & Bar &bull; Orders</div>
+                        </div>
+                        <button class="btn-primary" id="rb-btn-add-order-view"><i data-lucide="plus"></i> New Order</button>
+                    </div>
+
+                    <div class="card-panel">
+                        <div class="filter-bar">
+                            <div class="search-input-wrapper">
+                                <i data-lucide="search"></i>
+                                <input type="text" id="rb-order-search" placeholder="Search by order #, customer, table...">
+                            </div>
+                            <div class="filter-group">
+                                <select id="rb-order-status-filter" class="form-select">
+                                    <option value="ALL">All Statuses</option>
+                                    <option value="Preparing">Preparing</option>
+                                    <option value="Served">Served</option>
+                                    <option value="Completed">Completed</option>
+                                    <option value="Cancelled">Cancelled</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Order #</th>
+                                        <th>Customer</th>
+                                        <th>Table / Service</th>
+                                        <th>Items Ordered</th>
+                                        <th>Total Price</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rb-orders-table-body">
+                                    <!-- Loaded via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 3: MENU -->
+                <section id="view-menu" class="content-view">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Food & Drinks Menu</h1>
+                            <div class="breadcrumb">Restaurant & Bar &bull; Menu Catalog</div>
+                        </div>
+                        <button class="btn-primary" id="rb-btn-add-menu-modal"><i data-lucide="plus"></i> Add Menu Item</button>
+                    </div>
+
+                    <div class="card-panel">
+                        <div class="filter-bar">
+                            <div class="search-input-wrapper">
+                                <i data-lucide="search"></i>
+                                <input type="text" id="rb-menu-search" placeholder="Search dish, drink, category...">
+                            </div>
+                            <div class="filter-tabs" id="rb-menu-category-tabs">
+                                <button class="filter-tab active" data-cat="ALL">All Categories</button>
+                                <button class="filter-tab" data-cat="Food">Food</button>
+                                <button class="filter-tab" data-cat="Drinks">Drinks</button>
+                                <button class="filter-tab" data-cat="Beverages">Beverages</button>
+                                <button class="filter-tab" data-cat="Snacks">Snacks</button>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Item Name</th>
+                                        <th>Category</th>
+                                        <th>Price</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rb-menu-table-body">
+                                    <!-- Loaded via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 4: TABLES -->
+                <section id="view-tables" class="content-view">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Tables & Room Service</h1>
+                            <div class="breadcrumb">Restaurant & Bar &bull; Tables</div>
+                        </div>
+                    </div>
+
+                    <div class="card-panel">
+                        <div class="tables-status-grid" id="rb-tables-grid">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL: CREATE NEW ORDER -->
+    <div class="modal-overlay" id="rb-modal-order">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Create New Order</h3>
+                <button class="modal-close" id="rb-close-order-modal">&times;</button>
+            </div>
+            <form id="rb-form-order" class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Customer Type / Room</label>
+                        <input type="text" id="rb-o-customer" required placeholder="e.g. Room 105 or Walk-in" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Table / Service Type</label>
+                        <select id="rb-o-table" required class="form-select">
+                            <option value="Room Service">Room Service</option>
+                            <option value="Table 1">Table 1</option>
+                            <option value="Table 2">Table 2</option>
+                            <option value="Table 3">Table 3</option>
+                            <option value="Table 4">Table 4</option>
+                            <option value="Table 5">Table 5</option>
+                            <option value="Table 6">Table 6</option>
+                            <option value="Bar Counter">Bar Counter</option>
+                            <option value="Takeaway">Takeaway</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label>Select Items & Quantities</label>
+                        <input type="text" id="rb-o-items" required placeholder="e.g. Fried Rice x2, Club Beer x1" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Total Amount (GHS)</label>
+                        <input type="number" id="rb-o-price" required placeholder="e.g. 150" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Order Status</label>
+                        <select id="rb-o-status" class="form-select">
+                            <option value="Preparing" selected>Preparing</option>
+                            <option value="Served">Served</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" id="rb-cancel-order-modal">Cancel</button>
+                    <button type="submit" class="btn-primary">Place Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD MENU ITEM -->
+    <div class="modal-overlay" id="rb-modal-menu">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Add New Menu Item</h3>
+                <button class="modal-close" id="rb-close-menu-modal">&times;</button>
+            </div>
+            <form id="rb-form-menu" class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Item Name</label>
+                        <input type="text" id="rb-m-name" required placeholder="e.g. Jollof Rice & Chicken" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="rb-m-category" required class="form-select">
+                            <option value="Food">Food</option>
+                            <option value="Drinks">Drinks</option>
+                            <option value="Beverages">Beverages</option>
+                            <option value="Snacks">Snacks</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Price (GHS)</label>
+                        <input type="number" id="rb-m-price" required placeholder="e.g. 70" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Availability Status</label>
+                        <select id="rb-m-status" class="form-select">
+                            <option value="Available" selected>Available</option>
+                            <option value="Out of Stock">Out of Stock</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" id="rb-cancel-menu-modal">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Menu Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="restaurant.js?v=1786145436335"></script>
+</body>
+</html>

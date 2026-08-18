@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Front Desk - Lapam Zorkor HMS</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="dashboard.css?v=2">
+</head>
+<body>
+
+    <div class="app-layout">
+        
+        <!-- Sidebar Navigation (Front Desk Scoped) -->
+        <aside class="sidebar">
+            <nav class="sidebar-menu">
+                <a href="index.html" class="nav-item back-to-login-tab" title="Return to Login Page">
+                    <i data-lucide="arrow-left"></i>
+                    <span>Back to Login</span>
+                </a>
+                <button class="nav-item active" data-view="bookings">
+                    <i data-lucide="calendar"></i>
+                    <span>Bookings</span>
+                </button>
+                <button class="nav-item" data-view="guests">
+                    <i data-lucide="users"></i>
+                    <span>Guests</span>
+                </button>
+                <button class="nav-item" data-view="rooms">
+                    <i data-lucide="bed-double"></i>
+                    <span>Rooms</span>
+                </button>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <a href="index.html" class="nav-item logout-btn">
+                    <i data-lucide="log-out"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Area -->
+        <div class="main-wrapper">
+            
+            <!-- Top Navbar -->
+            <header class="top-navbar">
+                <div class="navbar-left">
+                    <span class="hotel-title">Lapam Zorkor Hotel &bull; <small style="font-family:'Outfit';font-weight:600;color:var(--color-primary);">Front Desk Console</small></span>
+                </div>
+                
+                <div class="navbar-center">
+                    <div class="search-box">
+                        <i data-lucide="search" class="search-icon"></i>
+                        <input type="text" placeholder="Search guests, rooms, reservations..." id="fd-global-search">
+                    </div>
+                </div>
+                
+                <div class="navbar-right">
+                    <button class="icon-btn" title="Calendar"><i data-lucide="calendar"></i></button>
+                    
+                    <!-- Notification Bell Dropdown Wrapper -->
+                    <div class="notification-dropdown-wrapper">
+                        <button class="icon-btn" id="fd-btn-bell-toggle" title="Notifications">
+                            <i data-lucide="bell"></i>
+                            <span class="notification-badge" id="fd-nav-badge" style="display:none;">0</span>
+                        </button>
+                        <div class="notification-dropdown" id="fd-notification-dropdown">
+                            <div class="notif-header">
+                                <h4>Notifications & Alerts</h4>
+                                <button class="btn-text" id="fd-btn-clear-notifs">Clear All</button>
+                            </div>
+                            <div class="notif-list" id="fd-notif-list">
+                                <!-- Loaded via JS -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="btn-create-reservation" id="fd-btn-create-booking">
+                        <i data-lucide="plus"></i>
+                        <span>Create New Reservation</span>
+                    </button>
+                    
+                    <div class="user-profile" title="Front Desk Staff">
+                        <div class="avatar" style="background-color: var(--color-primary);">FD</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dynamic Content Body -->
+            <main class="main-content">
+                
+                <!-- VIEW 1: BOOKINGS -->
+                <section id="view-bookings" class="content-view active">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Bookings & Reservations</h1>
+                            <div class="breadcrumb">Front Desk &bull; Bookings</div>
+                        </div>
+                        <button class="btn-primary" id="fd-btn-add-booking"><i data-lucide="plus"></i> Create Booking</button>
+                    </div>
+
+                    <div class="card-panel">
+                        <div class="filter-bar">
+                            <div class="search-input-wrapper">
+                                <i data-lucide="search"></i>
+                                <input type="text" id="fd-booking-search" placeholder="Search by guest name, room, status...">
+                            </div>
+                            <div class="filter-group">
+                                <select id="fd-booking-status-filter" class="form-select">
+                                    <option value="ALL">All Statuses</option>
+                                    <option value="Checked In">Checked In</option>
+                                    <option value="Reserved">Reserved</option>
+                                    <option value="Checked Out">Checked Out</option>
+                                    <option value="Cancelled">Cancelled</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Guest Name</th>
+                                        <th>Phone Number</th>
+                                        <th>Room</th>
+                                        <th>Check-in Date</th>
+                                        <th>Check-out Date</th>
+                                        <th>Guests</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="fd-bookings-table-body">
+                                    <!-- Loaded via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 2: GUESTS -->
+                <section id="view-guests" class="content-view">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Guest Directory</h1>
+                            <div class="breadcrumb">Front Desk &bull; Guests</div>
+                        </div>
+                        <button class="btn-primary" id="fd-btn-add-guest-modal"><i data-lucide="user-plus"></i> Add New Guest</button>
+                    </div>
+
+                    <div class="card-panel">
+                        <div class="filter-bar">
+                            <div class="search-input-wrapper">
+                                <i data-lucide="search"></i>
+                                <input type="text" id="fd-guest-search" placeholder="Search guest name, email, nationality...">
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Full Name</th>
+                                        <th>Phone Number</th>
+                                        <th>Email</th>
+                                        <th>Nationality</th>
+                                        <th>Total Stays</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="fd-guests-table-body">
+                                    <!-- Loaded via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 3: ROOMS -->
+                <section id="view-rooms" class="content-view">
+                    <div class="page-header">
+                        <div>
+                            <h1 class="page-title">Rooms Management</h1>
+                            <div class="breadcrumb">Front Desk &bull; Rooms</div>
+                        </div>
+                        <div class="room-stats-pills">
+                            <span class="pill pill-green">Available: <strong id="fd-cnt-avail">14</strong></span>
+                            <span class="pill pill-red">Occupied: <strong id="fd-cnt-occ">28</strong></span>
+                            <span class="pill pill-purple">Reserved: <strong id="fd-cnt-res">5</strong></span>
+                            <span class="pill pill-blue">Cleaning: <strong id="fd-cnt-clean">3</strong></span>
+                        </div>
+                    </div>
+
+                    <!-- Room Cards Showcase Top Section -->
+                    <div class="room-cards-showcase">
+                        <!-- Card 1 -->
+                        <div class="room-card">
+                            <div class="room-card-image-wrap">
+                                <img src="assets/standard.jpeg" alt="Standard Room 101" class="room-card-img">
+                                <span class="badge-floor">Floor 1</span>
+                                <span class="badge-room-status badge-status-available">AVAILABLE</span>
+                            </div>
+                            <div class="room-card-body">
+                                <div class="room-card-header">
+                                    <span class="room-code">ROOM 101</span>
+                                    <span class="room-price">GHS 200 <small>/night</small></span>
+                                </div>
+                                <h3 class="room-title">Standard Room</h3>
+                                <p class="room-desc">Comfortable and cozy standard accommodation designed with modern essentials for single travelers and couples.</p>
+                                
+                                <div class="room-specs-pill">
+                                    <span><i data-lucide="users"></i> 2 Guests</span>
+                                    <span><i data-lucide="bed"></i> Queen Bed</span>
+                                    <span><i data-lucide="maximize"></i> 28 m²</span>
+                                </div>
+                                
+                                <div class="room-tags">
+                                    <span class="tag">Wi-Fi</span>
+                                    <span class="tag">AC</span>
+                                    <span class="tag">Smart TV</span>
+                                    <span class="tag">Work Desk</span>
+                                </div>
+                                
+                                <div class="room-card-footer">
+                                    <span class="housekeeping-status text-green">Clean & Ready</span>
+                                    <div class="card-actions">
+                                        <button class="btn-card-action" onclick="fdQuickBookRoom(101)"><i data-lucide="plus-circle"></i> Book Room</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 2 -->
+                        <div class="room-card">
+                            <div class="room-card-image-wrap">
+                                <img src="assets/deluxe.jpeg" alt="Deluxe Room 204" class="room-card-img">
+                                <span class="badge-floor">Floor 2</span>
+                                <span class="badge-room-status badge-status-occupied">OCCUPIED</span>
+                            </div>
+                            <div class="room-card-body">
+                                <div class="room-card-header">
+                                    <span class="room-code">ROOM 204</span>
+                                    <span class="room-price">GHS 300 <small>/night</small></span>
+                                </div>
+                                <h3 class="room-title">Deluxe Room</h3>
+                                <p class="room-desc">Spacious deluxe layout offering upgraded furnishings, a private balcony with scenic views, and premium bath amenities.</p>
+                                
+                                <div class="room-specs-pill">
+                                    <span><i data-lucide="users"></i> 3 Guests</span>
+                                    <span><i data-lucide="bed"></i> King Bed</span>
+                                    <span><i data-lucide="maximize"></i> 42 m²</span>
+                                </div>
+                                
+                                <div class="room-tags">
+                                    <span class="tag">Wi-Fi</span>
+                                    <span class="tag">AC</span>
+                                    <span class="tag">Balcony</span>
+                                    <span class="tag">Mini-Bar</span>
+                                </div>
+                                
+                                <div class="room-card-footer">
+                                    <span class="housekeeping-status text-red">In-House Guest</span>
+                                    <div class="card-actions">
+                                        <button class="btn-card-action" onclick="fdQuickCheckOutRoom(204)"><i data-lucide="log-out"></i> Check Out</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 3 -->
+                        <div class="room-card">
+                            <div class="room-card-image-wrap">
+                                <img src="assets/executive.jpeg" alt="Executive Room 305" class="room-card-img">
+                                <span class="badge-floor">Floor 3</span>
+                                <span class="badge-room-status badge-status-reserved">RESERVED</span>
+                            </div>
+                            <div class="room-card-body">
+                                <div class="room-card-header">
+                                    <span class="room-code">ROOM 305</span>
+                                    <span class="room-price">GHS 500 <small>/night</small></span>
+                                </div>
+                                <h3 class="room-title">Executive Room</h3>
+                                <p class="room-desc">Tailored for business and luxury travelers, featuring an executive lounge work area, espresso machine, and panoramic views.</p>
+                                
+                                <div class="room-specs-pill">
+                                    <span><i data-lucide="users"></i> 4 Guests</span>
+                                    <span><i data-lucide="bed"></i> 2 Queen Beds</span>
+                                    <span><i data-lucide="maximize"></i> 58 m²</span>
+                                </div>
+                                
+                                <div class="room-tags">
+                                    <span class="tag">Wi-Fi</span>
+                                    <span class="tag">Lounge Access</span>
+                                    <span class="tag">Espresso Bar</span>
+                                    <span class="tag">Smart TV</span>
+                                </div>
+                                
+                                <div class="room-card-footer">
+                                    <span class="housekeeping-status text-blue">Arrival Today (2:00 PM)</span>
+                                    <div class="card-actions">
+                                        <button class="btn-card-action" onclick="fdQuickCheckInRoom(305)"><i data-lucide="log-in"></i> Check In</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 4 -->
+                        <div class="room-card">
+                            <div class="room-card-image-wrap">
+                                <img src="assets/suite.jpeg" alt="Presidential Suite 402" class="room-card-img">
+                                <span class="badge-floor">Floor 4</span>
+                                <span class="badge-room-status badge-status-available">AVAILABLE</span>
+                            </div>
+                            <div class="room-card-body">
+                                <div class="room-card-header">
+                                    <span class="room-code">ROOM 402</span>
+                                    <span class="room-price">GHS 850 <small>/night</small></span>
+                                </div>
+                                <h3 class="room-title">Presidential Suite</h3>
+                                <p class="room-desc">Our flagship luxury residence featuring a separate living room, dining area, jacuzzi tub, and dedicated butler service on call.</p>
+                                
+                                <div class="room-specs-pill">
+                                    <span><i data-lucide="users"></i> 5 Guests</span>
+                                    <span><i data-lucide="bed"></i> King + Twin</span>
+                                    <span><i data-lucide="maximize"></i> 95 m²</span>
+                                </div>
+                                
+                                <div class="room-tags">
+                                    <span class="tag">Wi-Fi</span>
+                                    <span class="tag">Jacuzzi</span>
+                                    <span class="tag">Living Room</span>
+                                    <span class="tag">Butler Service</span>
+                                </div>
+                                
+                                <div class="room-card-footer">
+                                    <span class="housekeeping-status text-green">Clean & Ready</span>
+                                    <div class="card-actions">
+                                        <button class="btn-card-action" onclick="fdQuickBookRoom(402)"><i data-lucide="plus-circle"></i> Book Room</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Room Inventory Table -->
+                    <div class="card-panel">
+                        <div class="filter-bar">
+                            <div class="filter-tabs" id="fd-room-status-tabs">
+                                <button class="filter-tab active" data-status="ALL">All Rooms</button>
+                                <button class="filter-tab" data-status="Available">Available</button>
+                                <button class="filter-tab" data-status="Occupied">Occupied</button>
+                                <button class="filter-tab" data-status="Reserved">Reserved</button>
+                                <button class="filter-tab" data-status="Cleaning">Cleaning</button>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Room</th>
+                                        <th>Type</th>
+                                        <th>Price</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="fd-rooms-table-body">
+                                    <!-- Loaded via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL: CREATE / EDIT BOOKING -->
+    <div class="modal-overlay" id="fd-modal-booking">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="fd-modal-booking-title">Create New Booking</h3>
+                <button class="modal-close" id="fd-close-booking-modal">&times;</button>
+            </div>
+            <form id="fd-form-booking" class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Guest Name</label>
+                        <input type="text" id="fd-b-guest-name" required placeholder="e.g. John Doe" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="text" id="fd-b-phone" required placeholder="e.g. +233 24 000 1122" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Assign Room</label>
+                        <select id="fd-b-room-select" required class="form-select">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Number of Guests</label>
+                        <input type="number" id="fd-b-num-guests" value="1" min="1" max="5" required class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Check-in Date</label>
+                        <input type="date" id="fd-b-checkin" required class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Check-out Date</label>
+                        <input type="date" id="fd-b-checkout" required class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Booking Status</label>
+                        <select id="fd-b-status" class="form-select">
+                            <option value="Checked In">Checked In</option>
+                            <option value="Reserved" selected>Reserved</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" id="fd-cancel-booking-modal">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Booking</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD GUEST -->
+    <div class="modal-overlay" id="fd-modal-guest">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Add New Guest Record</h3>
+                <button class="modal-close" id="fd-close-guest-modal">&times;</button>
+            </div>
+            <form id="fd-form-guest" class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="fd-g-name" required placeholder="e.g. Sarah Connor" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="text" id="fd-g-phone" required placeholder="+233 20 123 9988" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="fd-g-email" placeholder="sarah@example.com" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label>Nationality</label>
+                        <input type="text" id="fd-g-nationality" placeholder="e.g. Ghanaian" class="form-input">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" id="fd-cancel-guest-modal">Cancel</button>
+                    <button type="submit" class="btn-primary">Add Guest</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="db.js?v=202608092"></script>
+    <script src="frontdesk.js?v=202608092"></script>
+</body>
+</html>
